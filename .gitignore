@@ -5,3 +5,11 @@ build/
 *.bin
 .vscode/
 .DS_Store
+
+# Android
+android/build/
+android/app/build/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/*.iml

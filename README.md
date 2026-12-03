@@ -1,7 +1,7 @@
 # Smart Medicine Pill Dispenser
 
 Arduino UNO-based medicine reminder and dispenser with an HC-05 Bluetooth link
-and a future Android companion app.
+and an Android companion app.
 
 > **Prototype only.** This is not a medically validated device. Test dispensing
 > with inert objects only, never real medication, until the mechanism, timing,
@@ -14,8 +14,9 @@ and a future Android companion app.
 - **HC-05** provides Bluetooth Classic SPP for the Android app.
 - **SG90-style servo** operates the dispenser mechanism.
 - **Buzzer and push button** provide local reminder and acknowledgement.
-- The Android app is a management/status client. It does not replace the
-  standalone Arduino schedule.
+- **Android app** (Kotlin, Jetpack Compose) connects over Bluetooth Classic SPP
+  to view status, manage schedules, sync time, dispense manually, and read
+  history. It never replaces the standalone Arduino schedule.
 
 The earlier README mentioned a NodeMCU V3 and LCD. That is not part of the
 current firmware. Update the hardware description if those parts are still in
@@ -25,8 +26,8 @@ the build.
 
 - [x] Phase 1: Arduino UNO firmware
 - [ ] Phase 1: Hardware bench testing
-- [ ] Phase 2: Android application
-- [ ] Phase 3: Android/Arduino integration
+- [x] Phase 2: Android application
+- [ ] Phase 3: Android/Arduino integration on hardware
 - [ ] Phase 4: Reliability and safety review
 - [ ] Phase 5: End-to-end testing
 
@@ -34,6 +35,7 @@ the build.
 
 ```
 firmware/smart_dispenser/   Arduino UNO sketch
+android/                    Android companion app (Kotlin + Compose)
 docs/wiring.md              Pin map and power/wiring notes
 docs/protocol.md            Bluetooth JSON protocol
 docs/testing.md             Bench test checklist and commands
@@ -58,6 +60,33 @@ arduino-cli upload -p /dev/ttyACM0 --fqbn arduino:avr:uno firmware/smart_dispens
 
 Open the Serial Monitor at **115200 baud** for boot status and debug events.
 The HC-05 serial link runs at **9600 baud**.
+
+### Android app
+
+Requirements: JDK 17+ and Android SDK 36. The project uses its own Gradle
+wrapper and builds with AGP 9.
+
+```bash
+cd android
+./gradlew testDebugUnitTest assembleDebug
+```
+
+The debug APK is written to
+`android/app/build/outputs/apk/debug/app-debug.apk`.
+
+Install it on a phone running Android 8.0 (API 26) or newer, pair the HC-05 in
+system Bluetooth settings (PIN is usually `1234` or `0000`), then open the app
+and tap the Bluetooth icon. The app lists bonded devices only; it does not scan.
+
+`android/local.properties` must point at your SDK (`sdk.dir=/path/to/Android`).
+It is ignored by git.
+
+### Phone checks without hardware
+
+- `GET_STATUS`, `GET_SCHEDULES`, `GET_HISTORY` populate the three screens.
+- Sync time sends this phone's local time; the RTC has no timezone support.
+- Manual dispense always shows a confirmation dialog first.
+- The app never claims a dose was taken: `DISPENSED` only means the servo ran.
 
 ## Configuration
 
